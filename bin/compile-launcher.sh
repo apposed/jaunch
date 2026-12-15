@@ -54,7 +54,7 @@ configure-llvm-mingw() {
         ;;
       MINGW*:armv7|MSYS*:armv7)
         archive=llvm-mingw-$v-ucrt-armv7.zip
-        sha=sha256:7ed9b24d4b3304752370ff76fec8e3ff51a57b4788bd82fb32fcbf9f9aab256b
+        sha=7ed9b24d4b3304752370ff76fec8e3ff51a57b4788bd82fb32fcbf9f9aab256b
         ;;
       MINGW*:i686|MSYS*:i686)
         archive=llvm-mingw-$v-ucrt-i686.zip
@@ -84,8 +84,10 @@ configure-llvm-mingw() {
 verify-checksum() {
   file=$1
   sha=$2
-  test "$(sha256sum "$file" | sed 's/ .*//')" = "$sha" ||
-    echo "[WARNING] Mismatched checksum: $file"
+  test "$(sha256sum "$file" | sed 's/ .*//')" = "$sha" || {
+    echo "[ERROR] Mismatched checksum: $file" >&2
+    return 1
+  }
 }
 
 compile() {
