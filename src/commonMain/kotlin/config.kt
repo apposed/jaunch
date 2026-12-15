@@ -139,6 +139,20 @@ data class JaunchConfig (
         return canonicalize("CPU arch", internalFlags["target-arch"], archAliases) ?: CPU_ARCH
     }
 
+    /**
+     * The C library flavor that runtimes must use: `GLIBC` or `MUSL`.
+     * Always null for operating systems other than Linux.
+     *
+     * Note: We cannot ask Kotlin for this, because the configurator is always a
+     * glibc program. On musl-based systems, it is invoked via a wrapper script,
+     * jaunch-linux-musl.sh, which sets the JAUNCH_TARGET_LIBC variable.
+     */
+    val targetLibc: String? get() {
+        if (targetOS != "LINUX") return null
+        val libc = internalFlags["target-libc"] ?: getenv("JAUNCH_TARGET_LIBC")
+        return libc?.uppercase() ?: "GLIBC"
+    }
+
     /** Union another Jaunch configuration with this one. */
     operator fun plus(config: JaunchConfig): JaunchConfig {
         if (config.jaunchVersion != null && jaunchVersion != null &&

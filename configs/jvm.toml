@@ -460,6 +460,8 @@ jvm.root-paths = [
     '--java-home|${java-home}',                                                    # user override (CLI flag)
     '!--system|${cfg.jvm-dir}',                                                    # read from <app>.cfg
     '!--system|${app-dir}/lib/runtime',                                            # jpackage
+    '!--system|LIBC:MUSL|ARCH:ARM64|${app-dir}/java/linux-musl-arm64/*',           # bundled (musl Linux arm64)
+    '!--system|LIBC:MUSL|ARCH:X64|${app-dir}/java/linux-musl-x64/*',               # bundled (musl Linux x86-64)
     '!--system|OS:LINUX|ARCH:ARM64|${app-dir}/java/linux-arm64/*',                 # bundled (Linux arm64)
     '!--system|OS:LINUX|ARCH:X64|${app-dir}/java/linux-x64/*',                     # bundled (Linux x86-64)
     '!--system|OS:LINUX|ARCH:X64|${app-dir}/java/linux-amd64/*',                   # bundled (Linux x86-64)

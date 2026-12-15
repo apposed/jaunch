@@ -12,6 +12,7 @@ data class PythonConstraints(
     val archAliases: List<String>,
     val targetOS: String,
     val targetArch: String,
+    val targetLibc: String?,
 )
 
 class PythonRuntimeConfig(recognizedArgs: Array<String>) :
@@ -61,6 +62,7 @@ class PythonRuntimeConfig(recognizedArgs: Array<String>) :
             config.pythonVersionMin, config.pythonVersionMax,
             config.pythonPackages.toList(),
             osAliases, archAliases, config.targetOS, config.targetArch,
+            config.targetLibc,
         )
 
         // Discover Python.
@@ -186,6 +188,7 @@ class PythonInstallation(
     val version: String? by lazy { guessPythonVersion() }
     val osName: String? by lazy { guessOperatingSystemName() }
     val cpuArch: String? by lazy { guessCpuArchitecture() }
+    val libc: String? by lazy { guessLibc(binPython) }
     val packages: Map<String, String> by lazy { guessInstalledPackages() }
     val props: Map<String, String>? by lazy { askPythonForProperties() }
 
@@ -224,6 +227,8 @@ class PythonInstallation(
             return fail("Unknown CPU architecture.")
         if (cpuArch != constraints.targetArch)
             return fail("CPU architecture '$cpuArch' does not match target architecture ${constraints.targetArch}")
+        if (constraints.targetLibc != null && libc != null && libc != constraints.targetLibc)
+            return fail("C library '$libc' does not match target C library ${constraints.targetLibc}")
 
         // Check Python version constraints.
         if (constraints.versionMin != null || constraints.versionMax != null) {

@@ -63,6 +63,19 @@ actual class File actual constructor(rawPath: String) {
     }
 
     @OptIn(ExperimentalForeignApi::class)
+    actual fun head(count: Int): ByteArray {
+        val file = platform.posix.fopen(path, "rb") ?: return ByteArray(0)
+        try {
+            val buffer = ByteArray(count)
+            val bytesRead = platform.posix.fread(buffer.refTo(0), 1u, count.toULong(), file)
+            return buffer.copyOf(bytesRead.toInt())
+        }
+        finally {
+            platform.posix.fclose(file)
+        }
+    }
+
+    @OptIn(ExperimentalForeignApi::class)
     actual fun lines(): List<String> {
         var lines = listOf<String>()
         memScoped {

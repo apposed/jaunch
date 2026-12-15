@@ -313,6 +313,11 @@ private fun createHints(config: JaunchConfig): MutableSet<String> {
         // multi-OS platform out there that can benefit from this flexibility.
         "OS:${config.targetOS}",
     )
+
+    // On Linux, programs built for one C library (glibc or musl) cannot load
+    // libraries built for the other, so we need to know which one is in play.
+    config.targetLibc?.let { hints += "LIBC:$it" }
+
     return hints
 }
 

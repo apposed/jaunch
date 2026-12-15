@@ -52,6 +52,19 @@ actual class File actual constructor(private val rawPath: String) {
     }
 
     @OptIn(ExperimentalForeignApi::class)
+    actual fun head(count: Int): ByteArray {
+        val file = fopen(path, "rb") ?: return ByteArray(0)
+        try {
+            val buffer = ByteArray(count)
+            val bytesRead = fread(buffer.refTo(0), 1u, count.toULong(), file)
+            return buffer.copyOf(bytesRead.toInt())
+        }
+        finally {
+            fclose(file)
+        }
+    }
+
+    @OptIn(ExperimentalForeignApi::class)
     actual fun lines(): List<String> {
         val lines = mutableListOf<String>()
         memScoped {

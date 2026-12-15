@@ -16,6 +16,10 @@ expect class File(rawPath: String) {
     val length: Long
     fun ls(): List<File>
     fun lines(): List<String>
+
+    /** Reads up to [count] bytes from the start of the file; empty if it cannot be opened. */
+    fun head(count: Int): ByteArray
+
     fun write(s: String)
     fun mv(dest: File): Boolean
     fun rm(): Boolean

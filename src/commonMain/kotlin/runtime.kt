@@ -127,6 +127,11 @@ abstract class RuntimeInstallation(
         return result
     }
 
+    /** Discerns which C library the given executable needs; see [elfLibc]. */
+    protected fun guessLibc(exePath: String?): String? {
+        return guess("C library") { exePath?.let { elfLibc(File(it).head(ELF_HEAD_SIZE)) } }
+    }
+
     protected abstract fun checkConstraints(): Boolean
 
     protected fun fail(vararg args: Any): Boolean { debug(*args); return false }
@@ -137,5 +142,25 @@ abstract class RuntimeInstallation(
             map.isEmpty() -> " <empty>"
             else -> "$NL$bullet" + map.entries.joinToString("$NL$bullet")
         }
+    }
+}
+
+/** Number of leading bytes in which an ELF executable's interpreter path is typically found. */
+private const val ELF_HEAD_SIZE = 4096
+
+/**
+ * Discerns the C library needed by a Linux executable, based on its dynamic loader
+ * (e.g. `/lib64/ld-linux-x86-64.so.2` or `/lib/ld-musl-x86_64.so.1`).
+ *
+ * @param head The first several bytes of the executable file.
+ * @return `GLIBC` or `MUSL`, or null if indeterminate (e.g. because it is a shell script).
+ */
+fun elfLibc(head: ByteArray): String? {
+    val text = head.decodeToString()
+    return when {
+        !text.startsWith("\u007fELF") -> null
+        "/ld-musl-" in text -> "MUSL"
+        "/ld-linux" in text -> "GLIBC"
+        else -> null
     }
 }

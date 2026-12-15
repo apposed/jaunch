@@ -14,6 +14,7 @@ data class JvmConstraints(
     val archAliases: List<String>,
     val targetOS: String,
     val targetArch: String,
+    val targetLibc: String?,
 )
 
 class JvmRuntimeConfig(recognizedArgs: Array<String>) :
@@ -69,7 +70,7 @@ class JvmRuntimeConfig(recognizedArgs: Array<String>) :
             configDir, libjvmSuffixes,
             allowWeirdJvms, config.jvmVersionMin, config.jvmVersionMax,
             distrosAllowed, distrosBlocked, osAliases, archAliases,
-            config.targetOS, config.targetArch,
+            config.targetOS, config.targetArch, config.targetLibc,
         )
 
         // Discover Java.
@@ -310,6 +311,7 @@ class JavaInstallation(
     val distro: String? by lazy { guessDistribution() }
     val osName: String? by lazy { guessOperatingSystemName() }
     val cpuArch: String? by lazy { guessCpuArchitecture() }
+    val libc: String? by lazy { guessLibc(binJava) }
     val releaseInfo: Map<String, String>? by lazy { readReleaseInfo() }
     val props: Map<String, String>? by lazy { askJavaForProperties() }
 
@@ -366,6 +368,8 @@ class JavaInstallation(
             return fail("Unknown CPU architecture, and weird JVMs are disallowed.")
         if (cpuArch != null && cpuArch != constraints.targetArch)
             return fail("CPU architecture '$cpuArch' does not match target architecture ${constraints.targetArch}")
+        if (constraints.targetLibc != null && libc != null && libc != constraints.targetLibc)
+            return fail("C library '$libc' does not match target C library ${constraints.targetLibc}")
 
         // Check Java version constraints.
         if (constraints.versionMin != null || constraints.versionMax != null) {

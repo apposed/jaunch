@@ -153,6 +153,9 @@ arch-aliases = [
 # * Active CPU architecture: ARCH:ARM32, ARCH:ARM64, ARCH:X86, ARCH:X64,
 #   ARCH:MIPS32, ARCH:MIPSEL32, ARCH:WASM32, or ARCH:UNKNOWN.
 #
+# * Active C library (Linux only): LIBC:GLIBC or LIBC:MUSL, depending on
+#   which one the operating system is based on. See also doc/LINUX.md.
+#
 # * Option hints, set from arguments passed to Jaunch, each of which sets a matching
 #   hint. For example, passing the --system option will set a hint '--system'.
 #

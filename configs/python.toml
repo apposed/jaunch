@@ -139,6 +139,8 @@ python.root-paths = [
     '!--system|${cfg.python-dir}',                                                                # read from <app>.cfg
     '!--system|${app-dir}/lib/runtime',                                                           # bundled
     '!--system|${app-dir}/python',                                                                # bundled
+    '!--system|LIBC:MUSL|ARCH:ARM64|${app-dir}/python/linux-musl-arm64/*',                        # bundled (musl Linux arm64)
+    '!--system|LIBC:MUSL|ARCH:X64|${app-dir}/python/linux-musl-x64/*',                            # bundled (musl Linux x86-64)
     '!--system|OS:LINUX|ARCH:ARM64|${app-dir}/python/linux-arm64/*',                              # bundled (Linux arm64)
     '!--system|OS:LINUX|ARCH:X64|${app-dir}/python/linux64/*',                                    # bundled (Linux x86-64)
     '!--system|OS:LINUX|ARCH:X86|${app-dir}/python/linux32/*',                                    # bundled (Linux x86-32)
