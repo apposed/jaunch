@@ -77,7 +77,7 @@ configure-llvm-mingw() {
         *.zip) unzip "$archive" ;;
       esac
     ) &&
-    echo "$(find-llvm-mingw)"
+    find-llvm-mingw
   fi
 }
 
@@ -94,7 +94,7 @@ compile() {
   compiler=$1
   command -v "$compiler" >/dev/null 2>&1 || {
     echo "[WARNING] No compiler installed: $compiler"
-    echo "[WARNING] Skipping invocation: $@"
+    echo "[WARNING] Skipping invocation: $*"
     return
   }
   shift
@@ -106,7 +106,7 @@ compile() {
       -I"$jdkdir/include/darwin" \
       -I"$jdkdir/include/win32" \
       -fPIC -fno-stack-protector \
-      src/c/jaunch.c $@
+      src/c/jaunch.c "$@"
   ) || {
     echo '[ERROR] Compilation failed.'
     exit 1
@@ -134,7 +134,6 @@ case "$(uname -s)" in
     # But for now, we compile only for 64-bit platforms.
     gcc_arm64=aarch64-linux-gnu-gcc
     gcc_x64=x86_64-linux-gnu-gcc
-    gcc_other=
     case "$(uname -m)" in
       aarch64|arm64) gcc_arm64=gcc ;;
       x86_64|amd64) gcc_x64=gcc ;;
