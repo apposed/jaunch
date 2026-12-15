@@ -23,7 +23,7 @@ then
     MINGW*-x86_64|MSYS*-x86_64) (
       mkdir -p "$upxdir" && cd "$upxdir" &&
       curl -fsLO "https://github.com/upx/upx/releases/download/v$v/upx-$v-win64.zip" &&
-      unzip upx-$v-win64.zip
+      extract_zip upx-$v-win64.zip
     ) ;;
   esac
 fi

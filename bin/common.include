@@ -53,6 +53,19 @@ revise_file() {
   mv -f "$file.tmp" "$file"
 }
 
+extract_zip() {
+  if command -v unzip >/dev/null; then
+    # Note: Stay quiet, because callers might be capturing stdout.
+    unzip -q "$1"
+  elif [ -x "$SYSTEMROOT/System32/tar.exe" ]; then
+    # Note: Git for Windows no longer includes unzip, and its GNU tar cannot
+    # read ZIP files. But the bsdtar included with Windows itself can.
+    "$SYSTEMROOT/System32/tar.exe" xf "$1"
+  else
+    die "No unzip command available; cannot extract $1"
+  fi
+}
+
 magick_command() {
   if command -v magick >/dev/null; then
     # Highly likely to be ImageMagick, especially on macOS.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-set -e
-cd "$(dirname "$0")/.."
+. "$(dirname "$0")/common.include"
+cd "$basedir"
 echo
 echo -e "\033[1;33m[compile-launcher]\033[0m"
 
@@ -74,7 +74,7 @@ configure-llvm-mingw() {
       verify-checksum "$archive" "$sha" &&
       case "$archive" in
         *.tar|*.tar.*) tar xf "$archive" ;;
-        *.zip) unzip "$archive" ;;
+        *.zip) extract_zip "$archive" ;;
       esac
     ) &&
     find-llvm-mingw
