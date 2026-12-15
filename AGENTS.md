@@ -49,6 +49,7 @@ make test                 # Run integration tests (requires demo)
   - **Faster testing**: On systems with wine installed, use `JAUNCH_APPIFY_FASTER=1 make clean test` to skip slow icon injection step
   - To test without rebuilding demos: `bin/test.sh` (requires demos already built)
   - To run a subset of tests, pass as arguments: e.g. `bin/test.sh test/j*.t`
+  - To run the tests on musl-based Linux: `bin/test-musl.sh` (requires docker, and demos already built)
 
 ## Architecture
 
@@ -70,7 +71,7 @@ Jaunch uses TOML files for configuration:
 ### Platform Support
 
 The build system supports the following platforms:
-- Linux: arm64 (partial), x64
+- Linux: arm64 (partial), x64; both glibc and musl (see `doc/LINUX.md`)
 - macOS arm64, x64
 - Windows arm64 (partial), x64
 

@@ -15,7 +15,7 @@
 Jaunch is designed to work with arm64 and x86-64 CPU architectures.
 
 The minimum operating system versions are:
-* [Linux](LINUX.md) with glibc 2.34
+* [Linux](LINUX.md) with glibc 2.34, or [with musl](LINUX.md#musl-based-distributions)
 * [macOS](MACOS.md) 11 "Big Sur"
 * [Windows](WINDOWS.md) 10
 

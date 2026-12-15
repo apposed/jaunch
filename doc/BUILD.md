@@ -84,6 +84,22 @@ but only certain cross-compilations are possible:
 </td>
 </tr>
 <tr>
+<td>launcher-linux-musl-arm64</td>
+<td><center>✅<sup>10</sup></center></td> <!-- Linux arm64 host -->
+<td><center>✅<sup>10</sup></center></td> <!-- Linux x64 host -->
+<td><center>➖</center></td> <!-- macOS host -->
+<td><center>➖</center></td> <!-- Windows arm64 host -->
+<td><center>➖</center></td> <!-- Windows x64 host -->
+</tr>
+<tr>
+<td>launcher-linux-musl-x64</td>
+<td><center>✅<sup>10</sup></center></td> <!-- Linux arm64 host -->
+<td><center>✅<sup>10</sup></center></td> <!-- Linux x64 host -->
+<td><center>➖</center></td> <!-- macOS host -->
+<td><center>➖</center></td> <!-- Windows arm64 host -->
+<td><center>➖</center></td> <!-- Windows x64 host -->
+</tr>
+<tr>
 <td>launcher-macos-arm64</td>
 <td rowspan=2><center>✅<sup>5</sup></center></td> <!-- Linux arm64 host -->
 <td rowspan=2><center>✅<sup>5</sup></center></td> <!-- Linux x64 host -->
@@ -129,6 +145,22 @@ but only certain cross-compilations are possible:
 </td>
 </tr>
 <tr>
+<td>jaunch-linux-musl-arm64</td>
+<td><center>➖<sup>7</sup></center></td> <!-- Linux arm64 host -->
+<td><center>✅<sup>11</sup></center></td> <!-- Linux x64 host -->
+<td><center>➖</center></td> <!-- macOS host -->
+<td><center>➖</center></td> <!-- Windows arm64 host -->
+<td><center>➖</center></td> <!-- Windows x64 host -->
+</tr>
+<tr>
+<td>jaunch-linux-musl-x64</td>
+<td><center>➖<sup>7</sup></center></td> <!-- Linux arm64 host -->
+<td><center>✅<sup>11</sup></center></td> <!-- Linux x64 host -->
+<td><center>➖</center></td> <!-- macOS host -->
+<td><center>➖</center></td> <!-- Windows arm64 host -->
+<td><center>➖</center></td> <!-- Windows x64 host -->
+</tr>
+<tr>
 <td>jaunch-macos-arm64</td>
 <td rowspan=2><center>➖<sup>5,7</sup></center></td> <!-- Linux arm64 host -->
 <td rowspan=2><center>➖<sup>5</sup></center></td> <!-- Linux x64 host -->
@@ -167,6 +199,8 @@ but only certain cross-compilations are possible:
 <br><sup>7</sup> No Kotlin Native support for linux-arm64 host (<a href="https://youtrack.jetbrains.com/issue/KT-36871">KT-36871</a>).
 <br><sup>8</sup> No Kotlin Native support for windows-arm64 host (<a href="https://youtrack.jetbrains.com/issue/KT-48420">KT-48420</a>).
 <br><sup>9</sup> No Kotlin Native support for windows-arm64 target (<a href="https://youtrack.jetbrains.com/issue/KT-68504">KT-68504</a>).
+<br><sup>10</sup> Using <a href="https://ziglang.org/">zig</a>.
+<br><sup>11</sup> Shell script which runs the jaunch-linux configurator using a bundled glibc; see <a href="LINUX.md#musl-based-distributions">LINUX.md</a>.
 
 To cover all platforms, the [Jaunch CI](https://github.com/apposed/jaunch/actions)
 runs `make dist` on linux-x64, macos-arm64, and windows-x64 host nodes, then

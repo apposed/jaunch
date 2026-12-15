@@ -20,7 +20,7 @@ To build Jaunch's demo apps from source, see [EXAMPLES.md](doc/EXAMPLES.md).
 
 | Operating system | Minimum      |
 |------------------|--------------|
-| [Linux]          | glibc 2.34   |
+| [Linux]          | glibc 2.34, or [musl](doc/LINUX.md#musl-based-distributions) |
 | [Ubuntu]         | 22.04 LTS    |
 | [macOS]          | 11 "Big Sur" |
 | [Windows]        | 10           |
