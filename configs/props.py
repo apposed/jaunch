@@ -54,6 +54,13 @@ def guess_libpython_path():
                 # HACK: Check for variant library name on Linux.
                 p1 = p.with_suffix(".so.1")
                 if p1.exists(): p = p1
+            if not p.exists():
+                # Note: The unversioned .so file is often available only when a
+                # development package is installed (e.g. python3-dev on Alpine).
+                instsoname = sysconfig.get_config_var("INSTSONAME")
+                if instsoname and ".so." in instsoname:
+                    p2 = Path(libdir, instsoname)
+                    if p2.exists(): p = p2
             return str(p)
 
         return None
