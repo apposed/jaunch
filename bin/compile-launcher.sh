@@ -81,6 +81,47 @@ configure-llvm-mingw() {
   fi
 }
 
+find-zig() {
+  find .cache/zig -maxdepth 2 -type f -name zig 2>/dev/null | sort -r | head -n1
+}
+
+configure-zig() {
+  zig=$(find-zig)
+  if [ "$zig" ]
+  then
+    echo "$zig"
+  else
+    v=0.17.1
+    platform="$(uname -s):$(uname -m)"
+    case "$platform" in
+      Linux:aarch64|Linux:arm64)
+        archive=zig-aarch64-linux-$v.tar.xz
+        sha=a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795
+        ;;
+      Linux:x86_64|Linux:amd64)
+        archive=zig-x86_64-linux-$v.tar.xz
+        sha=3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
+        ;;
+      *)
+        return
+        ;;
+    esac
+
+    mkdir -p .cache/zig &&
+    (
+      cd .cache/zig &&
+      set -x &&
+      curl -fLO "https://ziglang.org/download/$v/$archive" &&
+      verify-checksum "$archive" "$sha" &&
+      tar xf "$archive" &&
+      rm "$archive"
+    ) &&
+    echo "$(find-zig)"
+  fi
+}
+
+zig-cc() { "$zig" cc "$@"; }
+
 verify-checksum() {
   file=$1
   sha=$2
@@ -140,6 +181,23 @@ case "$(uname -s)" in
     esac
     compile "$gcc_arm64" -o build/launcher-linux-arm64 &&
     compile "$gcc_x64" -o build/launcher-linux-x64
+
+    # Cross-compile musl-based Linux targets (thanks, zig!).
+    #
+    # Note: The -dynamic flag is needed because zig links musl statically by
+    # default, but static executables cannot dlopen the runtime libraries.
+    # And we disable zig's on-by-default undefined behavior sanitizer,
+    # for consistency with how the other launcher binaries are built.
+    zig=$(configure-zig)
+    if [ -x "$zig" ]
+    then
+      compile zig-cc -target aarch64-linux-musl -dynamic \
+        -fno-sanitize=undefined -o build/launcher-linux-musl-arm64 &&
+      compile zig-cc -target x86_64-linux-musl -dynamic \
+        -fno-sanitize=undefined -o build/launcher-linux-musl-x64
+    else
+      echo '[WARNING] Failed to set up zig; skipping musl cross-compilation'
+    fi
     ;;
 
   Darwin)

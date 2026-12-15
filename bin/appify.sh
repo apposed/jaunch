@@ -74,6 +74,13 @@ mkdir -pv "$cfg_outdir"
 same_file "$distdir"/jaunch "$cfg_outdir" ||
   cp -pv "$distdir"/jaunch/jaunch* "$cfg_outdir/"
 
+# Copy the glibc libraries used by the configurator on musl-based Linux.
+for glibc_dir in "$distdir"/jaunch/glibc-*; do
+  test -d "$glibc_dir" || continue
+  same_file "$distdir"/jaunch "$cfg_outdir" ||
+    cp -rpv "$glibc_dir" "$cfg_outdir/"
+done
+
 step 'Copying configuration files'
 copy_toml() {
   # Copy the given TOML file to the specified directory.

@@ -21,7 +21,13 @@ esac
 # Glean operating system.
 os=$(uname -s 2>/dev/null)
 case "$os" in
-  Linux) launcher="$dir/$name-linux-$arch" ;;
+  Linux)
+    launcher="$dir/$name-linux-$arch"
+    # Use the musl launcher on musl-based distros such as Alpine Linux.
+    case "$(ldd --version 2>&1)" in
+      musl*) launcher="$dir/$name-linux-musl-$arch" ;;
+    esac
+    ;;
   Darwin) launcher="$dir/$name-macos-$arch" ;;
   MINGW*|MSYS*) launcher="$dir/$name-windows-$arch.exe" ;;
   *) die "Unsupported operating system: $os" ;;
