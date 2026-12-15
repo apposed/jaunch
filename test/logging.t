@@ -12,7 +12,7 @@ Test logging
   Hello from Java!
   $ test "$(cat hi.log | wc -l)" -gt 100 && echo log-populated
   log-populated
-  $ cat hi.log | sed '/Looking for config file: .*\/Contents\/MacOS/d' | grep -B20 'programName -> '
+  $ cat hi.log | sed -e '/Looking for config file: .*\/Contents\/MacOS/d' -e '/Looking for config file: .*\/hi-linux-musl\.toml/d' | grep -B20 'programName -> '
   [DEBUG] 
   [DEBUG] /--------------------------------------\
   [DEBUG] | PROCEEDING WITH JAUNCH CONFIGURATION |

@@ -33,6 +33,13 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-build-konan-
 
+    - name: Cache the .cache folder
+      id: cache-cache
+      uses: actions/cache@v4
+      with:
+        path: .cache
+        key: ${{ runner.os }}-build-cache-${{ hashFiles('bin/compile-launcher.sh', 'bin/dist.sh') }}
+
     - name: Install aarch64-linux-gnu-gcc
       if: matrix.os == 'ubuntu-latest'
       run: |
@@ -83,7 +90,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: .cache
-        key: ${{ runner.os }}-dist-cache
+        key: ${{ runner.os }}-test-cache-${{ hashFiles('bin/compile-launcher.sh', 'bin/dist.sh') }}
 
     - name: Build demo apps
       run: make demo
@@ -105,6 +112,10 @@ jobs:
       run: |
         cd test
         prysk *.t
+
+    - name: Run the tests on musl-based Linux
+      if: matrix.os == 'ubuntu-latest'
+      run: bin/test-musl.sh
 
   dist:
     needs: [build]

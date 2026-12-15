@@ -13,7 +13,12 @@ esac
 # Glean operating system.
 os=$(uname -s 2>/dev/null)
 case "$os" in
-  Linux) os=linux ;;
+  Linux)
+    os=linux
+    case "$(ldd --version 2>&1)" in
+      musl*) os=linux-musl ;;
+    esac
+    ;;
   Darwin) os=macos ;;
   MINGW*|MSYS*) os=windows ;;
   *) die "Unsupported operating system: $os" ;;
@@ -23,7 +28,7 @@ esac
 libpre=
 libext=
 case "$os" in
-  linux) libpre=lib; libext=so ;;
+  linux*) libpre=lib; libext=so ;;
   macos) libpre=lib; libext=dylib ;;
   windows) libpre=; libext=dll ;;
 esac

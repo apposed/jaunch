@@ -7,4 +7,5 @@ echo 'Available targets:
 	dist                 - generate Jaunch distribution
 	demo                 - generate example applications
 	test                 - run automated test suite
+	test-musl            - run automated test suite on Alpine Linux (needs docker)
 '

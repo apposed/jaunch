@@ -8,11 +8,8 @@ Setup:
 
 Detect current platform:
 
-  $ arch=$(uname -m 2>/dev/null)
-  $ case "$arch" in arm64|aarch64) arch=arm64 ;; x86_64|amd64) arch=x64 ;; esac
-  $ os=$(uname -s 2>/dev/null)
-  $ case "$os" in Linux) platform="linux-$arch" ;; Darwin) platform="macos-$arch" ;; MINGW*|MSYS*) platform="windows-$arch.exe" ;; esac
-  $ case "$os" in Linux) jaunch="jaunch/jaunch" ;; Darwin) jaunch="Hi.app/Contents/MacOS/jaunch" ;; MINGW*|MSYS*) jaunch="jaunch/jaunch" ;; esac
+  $ case "$os" in windows) platform="$os-$arch.exe" ;; *) platform="$os-$arch" ;; esac
+  $ case "$os" in macos) jaunch="Hi.app/Contents/MacOS/jaunch" ;; *) jaunch="jaunch/jaunch" ;; esac
   $ echo "platform = $platform"
   platform = *-* (glob)
   $ echo "jaunch = $jaunch"

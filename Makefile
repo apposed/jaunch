@@ -21,4 +21,7 @@ demo: dist
 test: demo
 	@bin/test.sh
 
-.PHONY: tests
+test-musl: demo
+	@bin/test-musl.sh
+
+.PHONY: tests test-musl
