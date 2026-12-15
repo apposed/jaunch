@@ -199,6 +199,10 @@ void setup(const int argc, const char *argv[]) {
 }
 void teardown() {}
 
+int recall_directives(size_t *numOutput, char ***output) { return 0; }
+void prepare_directives(const char *argv[],
+    const size_t numOutput, char **output) {}
+
 void runloop_config(const char *directive) {
     if (directive && strcmp(directive, "JVM") == 0) {
         // JVM default: park main thread in event loop.

@@ -31,7 +31,7 @@
 
 // ===========================================================
 //           PLATFORM-SPECIFIC FUNCTION DECLARATIONS
-// For implementations, see linux.h, macos.h, posix.h, win32.h
+// For implementations, see glibc.h, linux.h, macos.h, musl.h, posix.h, win32.h
 // ===========================================================
 
 // Implementations in posix.h, win32.h
@@ -43,6 +43,11 @@ char *canonical_path(const char *path);
 void run_command(const char *command,
     size_t numInput, const char *input[],
     size_t *numOutput, char ***output);
+
+// Implementations in glibc.h, musl.h, macos.h, win32.h
+int recall_directives(size_t *numOutput, char ***output);
+void prepare_directives(const char *argv[],
+    const size_t numOutput, char **output);
 
 // Implementations in linux.h, macos.h, win32.h
 void setup(const int argc, const char *argv[]);

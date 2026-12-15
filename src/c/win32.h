@@ -303,6 +303,10 @@ void setup(const int argc, const char *argv[]) {
     if (hStderr != NULL && hStderr != INVALID_HANDLE_VALUE) LOG_DEBUG("WIN32", "Stderr is valid");
 }
 
+int recall_directives(size_t *numOutput, char ***output) { return 0; }
+void prepare_directives(const char *argv[],
+    const size_t numOutput, char **output) {}
+
 void teardown() {
     // Note: Since we always attach to an existing console, we never own our
     // console, meaning we are not the one responsible for cleaning it up.

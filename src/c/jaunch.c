@@ -305,19 +305,13 @@ char *path(const char *argv0, const char *subdir, const char *command) {
     return result;
 }
 
-int main(const int argc, const char *argv[]) {
-    LOG_SET_LEVEL(argc, argv);
-
-    ctx_create();
-
-    // Install crash handler early to catch any runtime aborts.
-    install_crash_handler();
-
-    // Perform initial platform-specific setup.
-    // * On Windows, initialize the console.
-    // * On macOS, untranslocate Gatekeeper-mangled apps.
-    setup(argc, argv);
-
+/*
+ * Locates and invokes the jaunch configurator program,
+ * harvesting the directives that it emits.
+ */
+void run_configurator(const int argc, const char *argv[],
+    size_t *out_argc, char ***out_argv)
+{
     // Resolve argv[0] to canonical path (following symlinks).
     char *exe_path = argc == 0 ? NULL : canonical_path(argv[0]);
 
@@ -423,13 +417,36 @@ int main(const int argc, const char *argv[]) {
     }
 
     // Run external command to process the command line arguments.
-    size_t out_argc;
-    char **out_argv;
-    run_command((const char *)command, extended_argc, extended_argv, &out_argc, &out_argv);
+    run_command((const char *)command, extended_argc, extended_argv, out_argc, out_argv);
     if (exe_path != NULL) free(exe_path);
     free(configurator_arg);
     free(extended_argv);
     free(command);
+}
+
+int main(const int argc, const char *argv[]) {
+    LOG_SET_LEVEL(argc, argv);
+
+    ctx_create();
+
+    // Install crash handler early to catch any runtime aborts.
+    install_crash_handler();
+
+    // Perform initial platform-specific setup.
+    // * On Windows, initialize the console.
+    // * On macOS, untranslocate Gatekeeper-mangled apps.
+    setup(argc, argv);
+
+    // Obtain the directives to execute.
+    size_t out_argc;
+    char **out_argv;
+    if (!recall_directives(&out_argc, &out_argv)) {
+        run_configurator(argc, argv, &out_argc, &out_argv);
+
+        // Note: On musl-based Linux, this call might re-execute the launcher,
+        // in which case the above recall_directives call will then succeed.
+        prepare_directives(argv, out_argc, out_argv);
+    }
 
     CHECK_ARGS("JAUNCH", "out", out_argc, 1, 99999, out_argv);
     // Maximum # of lines to treat as valid. ^^^^^

@@ -7,7 +7,13 @@
 #include "logging.h"
 #include "common.h"
 
-#define OS_NAME "linux"
+// Note: The musl developers deliberately provide no macro for detecting musl.
+// So we assume that any Linux C library other than glibc must be musl.
+#ifdef __GLIBC__
+    #include "glibc.h"
+#else
+    #include "musl.h"
+#endif
 
 int is_command_available(const char *command) {
     return access(command, X_OK) == 0;
