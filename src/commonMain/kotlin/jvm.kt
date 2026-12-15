@@ -493,7 +493,7 @@ class JavaInstallation(
     }
 }
 
-private fun extractJavaVersion(root: String): String? {
+internal fun extractJavaVersion(root: String): String? {
     // Many CPU architecture tokens are hard to distinguish from version digits.
     // So first, do some preprocessing to remove such tokens from the root path string.
     val confusingPatterns = arrayOf(
