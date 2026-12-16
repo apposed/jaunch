@@ -129,7 +129,7 @@ abstract class RuntimeInstallation(
 
     /** Discerns which C library the given executable needs; see [elfLibc]. */
     protected fun guessLibc(exePath: String?): String? {
-        return guess("C library") { exePath?.let { elfLibc(File(it).head(ELF_HEAD_SIZE)) } }
+        return guess("C library") { exePath?.let { File(it).withReader(::elfLibc) } }
     }
 
     protected abstract fun checkConstraints(): Boolean
@@ -145,22 +145,48 @@ abstract class RuntimeInstallation(
     }
 }
 
-/** Number of leading bytes in which an ELF executable's interpreter path is typically found. */
-private const val ELF_HEAD_SIZE = 4096
-
 /**
- * Discerns the C library needed by a Linux executable, based on its dynamic loader
- * (e.g. `/lib64/ld-linux-x86-64.so.2` or `/lib/ld-musl-x86_64.so.1`).
+ * Discerns the C library needed by a Linux executable from its PT_INTERP segment.
+ * Only little-endian ELF64 is supported (Linux x64 and ARM64).
  *
- * @param head The first several bytes of the executable file.
- * @return `GLIBC` or `MUSL`, or null if indeterminate (e.g. because it is a shell script).
+ * @return `GLIBC` or `MUSL`, or null if indeterminate.
  */
-fun elfLibc(head: ByteArray): String? {
-    val text = head.decodeToString()
+fun elfLibc(readAt: ReadAt): String? {
+    val header = readAt(0, 64) ?: return null
+    if (header.decodeToString(0, 4) != "\u007fELF" ||
+        header[4].toInt() != 2 || header[5].toInt() != 1) return null
+
+    // Elf64_Ehdr: e_phoff, e_phentsize and e_phnum. Linux limits the table to 64 KiB.
+    val tableOffset = header.littleEndian(32, 8)
+    val entrySize = header.littleEndian(54, 2).toInt()
+    val entryCount = header.littleEndian(56, 2).toInt()
+    if (entrySize != 56 || entryCount !in 1..65536 / entrySize) return null
+    val tableSize = entryCount * entrySize
+    if (tableOffset !in 64..Long.MAX_VALUE - tableSize) return null
+    val table = readAt(tableOffset, tableSize) ?: return null
+
+    // Elf64_Phdr: PT_INTERP must occur at most once. Follow p_offset and p_filesz,
+    // since tools such as patchelf can move the path far beyond the ELF header.
+    val interp = (table.indices step entrySize).singleOrNull { table.littleEndian(it, 4) == 3L } ?: return null
+    val offset = table.littleEndian(interp + 8, 8)
+    val size = table.littleEndian(interp + 32, 8)
+    if (size !in 2L..4096L || offset !in 64..Long.MAX_VALUE - size) return null
+    val path = readAt(offset, size.toInt()) ?: return null
+    // Linux requires a final NUL but uses only the path up to the first NUL.
+    if (path.last().toInt() != 0) return null
+    val end = path.indexOf(0)
+    val loader = path.decodeToString(0, end).substringAfterLast('/')
     return when {
-        !text.startsWith("\u007fELF") -> null
-        "/ld-musl-" in text -> "MUSL"
-        "/ld-linux" in text -> "GLIBC"
+        loader.startsWith("ld-musl-") -> "MUSL"
+        loader.startsWith("ld-linux-") || loader.startsWith("ld-linux.so.") -> "GLIBC"
         else -> null
     }
+}
+
+private fun ByteArray.littleEndian(offset: Int, size: Int): Long {
+    var value = 0L
+    for (i in offset + size - 1 downTo offset) {
+        value = (value shl 8) or (this[i].toLong() and 0xff)
+    }
+    return value
 }

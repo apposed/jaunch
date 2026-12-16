@@ -2,6 +2,9 @@
 
 const val BUFFER_SIZE = 65536
 
+/** Reads exactly [count] bytes at [offset], or null on error or a short read. */
+typealias ReadAt = (offset: Long, count: Int) -> ByteArray?
+
 /** Abstract representation of file and directory pathnames. Always canonical! */
 @Suppress("EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
 expect class File(rawPath: String) {
@@ -17,8 +20,8 @@ expect class File(rawPath: String) {
     fun ls(): List<File>
     fun lines(): List<String>
 
-    /** Reads up to [count] bytes from the start of the file; empty if it cannot be opened. */
-    fun head(count: Int): ByteArray
+    /** Opens the file for random access for the duration of [block], or returns null on failure. */
+    fun <T> withReader(block: (ReadAt) -> T): T?
 
     fun write(s: String)
     fun mv(dest: File): Boolean

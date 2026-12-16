@@ -52,12 +52,15 @@ actual class File actual constructor(private val rawPath: String) {
     }
 
     @OptIn(ExperimentalForeignApi::class)
-    actual fun head(count: Int): ByteArray {
-        val file = fopen(path, "rb") ?: return ByteArray(0)
+    actual fun <T> withReader(block: (ReadAt) -> T): T? {
+        val file = fopen(path, "rb") ?: return null
         try {
-            val buffer = ByteArray(count)
-            val bytesRead = fread(buffer.refTo(0), 1u, count.toULong(), file)
-            return buffer.copyOf(bytesRead.toInt())
+            return block { offset, count ->
+                if (offset < 0 || count <= 0 || fseek(file, offset, SEEK_SET) != 0) return@block null
+                val buffer = ByteArray(count)
+                val bytesRead = fread(buffer.refTo(0), 1u, count.toULong(), file)
+                buffer.takeIf { bytesRead == count.toULong() }
+            }
         }
         finally {
             fclose(file)
