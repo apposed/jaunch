@@ -63,12 +63,16 @@ actual class File actual constructor(rawPath: String) {
     }
 
     @OptIn(ExperimentalForeignApi::class)
-    actual fun head(count: Int): ByteArray {
-        val file = platform.posix.fopen(path, "rb") ?: return ByteArray(0)
+    actual fun <T> withReader(block: (ReadAt) -> T): T? {
+        val file = platform.posix.fopen(path, "rb") ?: return null
         try {
-            val buffer = ByteArray(count)
-            val bytesRead = platform.posix.fread(buffer.refTo(0), 1u, count.toULong(), file)
-            return buffer.copyOf(bytesRead.toInt())
+            return block { offset, count ->
+                if (offset < 0 || count <= 0) return@block null
+                if (platform.posix._fseeki64(file, offset, platform.posix.SEEK_SET) != 0) return@block null
+                val buffer = ByteArray(count)
+                val bytesRead = platform.posix.fread(buffer.refTo(0), 1u, count.toULong(), file)
+                buffer.takeIf { bytesRead == count.toULong() }
+            }
         }
         finally {
             platform.posix.fclose(file)
